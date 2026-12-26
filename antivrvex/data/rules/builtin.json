@@ -1,0 +1,105 @@
+{
+  "rules": [
+    {
+      "name": "Script.Indirilen.Kabuga.Aktarma",
+      "severity": "medium",
+      "description": "İndirilen içerik indirilir indirilmez kabukta çalıştırılıyor. Resmi kurulum betikleri de bunu yapabilir; kaynağı doğrulayın.",
+      "filetypes": ["script"],
+      "strings": [
+        {"id": "pipe", "type": "regex", "value": "(curl|wget)[^\\n|;]{0,200}\\|\\s*(sudo\\s+)?(ba|z|da)?sh\\b", "nocase": true}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Script.Base64.Kabuga.Aktarma",
+      "severity": "medium",
+      "description": "Base64 ile kodlanmış içerik çözülüp kabuğa aktarılıyor. Gizlenmiş komut çalıştırmanın yaygın bir biçimi.",
+      "filetypes": ["script"],
+      "strings": [
+        {"id": "b64", "type": "regex", "value": "base64\\s+(-d|--decode)[^\\n|]{0,100}\\|\\s*(sudo\\s+)?(ba|z|da)?sh\\b", "nocase": true}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Shell.TersBaglanti.DevTcp",
+      "severity": "high",
+      "description": "Bash'in /dev/tcp özelliğiyle ters bağlantı kurma deseni. Uzaktan erişim için kötü amaçlı kullanılır.",
+      "filetypes": ["text", "script"],
+      "strings": [
+        {"id": "devtcp", "type": "regex", "value": "/dev/tcp/[0-9.]{7,15}/[0-9]{1,5}"},
+        {"id": "bashi", "type": "regex", "value": "bash\\s+-i\\s*>&\\s*/dev/tcp"}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Shell.Netcat.Komut.Calistirma",
+      "severity": "high",
+      "description": "netcat ile kabuk bağlama deseni. Ters kabuk kurmak için kullanılır.",
+      "filetypes": ["text", "script"],
+      "strings": [
+        {"id": "nc", "type": "regex", "value": "\\bnc(at)?\\b[^\\n]{0,40}\\s-(e|c)\\s+/bin/(ba)?sh", "nocase": true}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Php.WebKabuk.Istek.Calistirma",
+      "severity": "high",
+      "description": "PHP'de HTTP isteğinden gelen veriyi doğrudan komut olarak çalıştıran web kabuğu deseni.",
+      "filetypes": ["text", "script"],
+      "strings": [
+        {"id": "exec", "type": "regex", "value": "(eval|assert|system|passthru|shell_exec|exec)\\s*\\(\\s*\\$_(GET|POST|REQUEST|COOKIE)\\s*\\["}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Php.WebKabuk.Base64.Eval",
+      "severity": "high",
+      "description": "PHP'de base64 ile gizlenmiş kodu eval ile çalıştırma deseni; web kabuklarında sık görülür.",
+      "filetypes": ["text", "script"],
+      "strings": [
+        {"id": "evalb64", "type": "regex", "value": "eval\\s*\\(\\s*base64_decode\\s*\\("}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Python.Base64.Calistirma",
+      "severity": "medium",
+      "description": "Python'da base64 ile kodlanmış içeriğin exec ile çalıştırılması.",
+      "filetypes": ["text", "script"],
+      "strings": [
+        {"id": "exec", "type": "regex", "value": "exec\\s*\\(\\s*(base64\\.b64decode|__import__\\s*\\(\\s*['\"]base64)"}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "PowerShell.KodlanmisKomut",
+      "severity": "medium",
+      "description": "PowerShell'in kodlanmış (-enc) komut parametresiyle çalıştırılması.",
+      "filetypes": ["text", "script", "binary"],
+      "strings": [
+        {"id": "enc", "type": "regex", "value": "powershell(\\.exe)?\\s[^\\n]{0,80}-(e|enc|encodedcommand)\\s", "nocase": true}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Kripto.Madenci.Havuz",
+      "severity": "medium",
+      "description": "Kripto para madenciliği havuzu adresi (stratum). İzinsiz madencilik için kullanılır.",
+      "filetypes": [],
+      "strings": [
+        {"id": "stratum", "type": "regex", "value": "stratum\\+(tcp|ssl)://"}
+      ],
+      "condition": "any"
+    },
+    {
+      "name": "Dosya.UPX.Paketlenmis",
+      "severity": "low",
+      "description": "UPX ile paketlenmiş çalıştırılabilir. Meşru yazılımlarda da görülür; tek başına karar vermez.",
+      "filetypes": ["elf", "pe"],
+      "strings": [
+        {"id": "upx", "type": "hex", "value": "55 50 58 21"}
+      ],
+      "condition": "any"
+    }
+  ]
+}

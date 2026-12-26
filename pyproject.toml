@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antivrvex"
+version = "0.2.0"
+description = "Anti Vrvex: Linux için terminal tabanlı güvenlik tarayıcısı"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+antivrvex = "antivrvex.cli:main"
+
+[tool.setuptools]
+packages = ["antivrvex", "antivrvex.data.rules", "antivrvex.data.signatures"]
+
+[tool.setuptools.package-data]
+antivrvex = ["data/*/*.json", "data/*/*.txt"]
